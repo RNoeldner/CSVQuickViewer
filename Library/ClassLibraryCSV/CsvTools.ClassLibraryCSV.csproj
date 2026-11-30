@@ -22,10 +22,15 @@
     <AssemblyOriginatorKeyFile>..\..\sgKey.snk</AssemblyOriginatorKeyFile>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AssemblyName>CsvTools.ClassLibraryCSV</AssemblyName>    
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>    
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+		<Features>$(Features);runtime-async=on</Features>
+		<IsTrimmable>true</IsTrimmable>
+		<VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
+	</PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <DebugType>embedded</DebugType>
     <DebugSymbols>true</DebugSymbols>
@@ -35,25 +40,13 @@
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFrameworkIdentifier)'=='.NETStandard'">
-    <DefineConstants>$(DefineConstants)TRACE;XmlSerialization</DefineConstants>
+    <DefineConstants>$(DefineConstants);TRACE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="UserInterfaceSettings\**" />
     <EmbeddedResource Remove="UserInterfaceSettings\**" />
     <None Remove="UserInterfaceSettings\**" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Remove="FileReader\BaseFileReaderTyped.cs" />
-    <Compile Remove="FileSetting\BaseSettingPhysicalFile.cs" />
-    <Compile Remove="FileSetting\BaseSettings.cs" />
-    <Compile Remove="FileSetting\BaseSettingsValidator.cs" />
-    <Compile Remove="FileSetting\CsvFile.cs" />
-    <Compile Remove="FileSetting\FileSettingDummy.cs" />
-    <Compile Remove="FileSetting\FileSettingPhysicalFileDummy.cs" />
-    <Compile Remove="FileSetting\JsonFile.cs" />
-    <Compile Remove="FileSetting\StructuredFile.cs" />
-    <Compile Remove="FileSetting\XMLFile.cs" />
-  </ItemGroup>
+  </ItemGroup> 
   <ItemGroup>
     <Compile Include="..\SharedAssemblyInfo.cs" Link="SharedAssemblyInfo.cs" />
   </ItemGroup>

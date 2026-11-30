@@ -147,9 +147,6 @@ public sealed partial class FormMain : ResizeForm, IProgressWithCancellation
           await
 #endif
           using var iStream = FunctionalDi.GetStream(new SourceAccess(m_FileSetting.FullPath));
-#if NETSTANDARD2_1_OR_GREATER || NET5_0_OR_GREATER
-          await
-#endif
           using var sr = new ImprovedTextReader(iStream, m_FileSetting.CodePageId);
           for (var i = m_FileSetting.SkipRows - 1; i >= 0; i--)
             skippedLines.AppendLine(await sr.ReadLineAsync(token));

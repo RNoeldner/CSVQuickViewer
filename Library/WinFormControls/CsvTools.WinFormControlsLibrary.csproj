@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <UseWindowsForms>true</UseWindowsForms>
-    <TargetFrameworks>net472;net11.0-windows</TargetFrameworks>
+    <TargetFrameworks>net472;net10.0-windows;net11.0-windows</TargetFrameworks>
 	  <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 		<LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
@@ -16,10 +16,11 @@
     <RootNamespace>CsvTools</RootNamespace>
     <AssemblyName>CsvTools.WinFormControls</AssemblyName>    
     <ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>
-    <UseWinFormsOutOfProcDesigner>True</UseWinFormsOutOfProcDesigner>
+    <UseWinFormsOutOfProcDesigner>True</UseWinFormsOutOfProcDesigner>	  
   </PropertyGroup>
 	<PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
 		<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+		<UseRuntimeAsync>true</UseRuntimeAsync>
 	</PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <DebugType>embedded</DebugType>
