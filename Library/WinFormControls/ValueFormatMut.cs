@@ -147,7 +147,7 @@ public sealed class ValueFormatMut : ObservableObject, IEquatable<ValueFormatMut
 
   /// <summary>Gets or sets the date format.</summary>
   /// <value>The date format.</value>    
-  [DefaultValue(ValueFormat.CDateFormatDefault)]
+  [DefaultValue(ValueFormat.cDateFormatDefault)]
   public string DateFormat
   {
     get => m_DateFormat;

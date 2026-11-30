@@ -49,12 +49,14 @@ public partial class FormColumnUiRead : ResizeForm
   /// <summary>
   /// Function to get a FileReader for inspection of contend, in case the data is retrieved by a SQL this should be set to a different function.
   /// </summary>
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public Func<IFileSetting, CancellationToken, Task<IFileReader>> GetReaderForDetectionAsync { private get; set; }
     = (source, cancellationToken) => source.GetUntypedFileReaderAsync(cancellationToken);
 
   /// <summary>
   /// Function to get a Columns of a setting, in case the data is retrieved by a SQL this should be set to a different function.
   /// </summary>
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public Func<IFileSetting, CancellationToken, Task<IReadOnlyCollection<Column>>> GetReaderForColumnsAsync { private get; set; }
     = (source, cancellationToken) => source.GetAllReaderColumnsAsync(cancellationToken);
 
@@ -346,7 +348,7 @@ public partial class FormColumnUiRead : ResizeForm
         // if we have different formats, input could be different 
         foreach (var dateFormat in dateFormats)
         {
-          var completeFormat = (hasTimePart && dateFormat.IndexOfAny(new[] { 'h', 'H', 'm', 'S', 's', }) == -1)
+          var completeFormat = (hasTimePart && dateFormat.IndexOfAny(['h', 'H', 'm', 'S', 's',]) == -1)
             ? dateFormat + " " + timePartFormat
             : dateFormat;
           // we always read the current culture as well as invariant
@@ -425,8 +427,7 @@ public partial class FormColumnUiRead : ResizeForm
       }
     });
   }
-
-  [SuppressMessage("ReSharper", "StringLiteralTypo")]
+  
   private static string BuildHtmlText(string? header, string? footer, int rows, string headerList1,
     IReadOnlyCollection<ReadOnlyMemory<char>> values1, int col1, string? headerList2 = null, IReadOnlyCollection<ReadOnlyMemory<char>>? values2 = null,
     int col2 = 2)
@@ -666,7 +667,7 @@ public partial class FormColumnUiRead : ResizeForm
         var results = await DetermineColumnFormat.GetSampleValuesAsync(
             fileReader,
             m_FillGuessSettings.CheckedRecords,
-            new[] { colIndex },
+            [colIndex],
             m_FileSetting.TreatTextAsNull,
             500,
             cancellationToken).ConfigureAwait(false);
@@ -805,17 +806,17 @@ public partial class FormColumnUiRead : ResizeForm
   {
     comboBoxTPFormat.BeginUpdate();
     comboBoxTPFormat.Items.Clear();
-    comboBoxTPFormat.Items.AddRange(DateTimeConstants.CommonTimeFormats().ToArray());
+    comboBoxTPFormat.Items.AddRange([.. DateTimeConstants.CommonTimeFormats()]);
     comboBoxTPFormat.EndUpdate();
 
     comboBoxDateFormat.BeginUpdate();
     comboBoxDateFormat.Items.Clear();
-    comboBoxDateFormat.Items.AddRange(DateTimeConstants.CommonDateTimeFormats(m_ColumnEdit.ValueFormatMut.DateFormat).ToArray());
+    comboBoxDateFormat.Items.AddRange([.. DateTimeConstants.CommonDateTimeFormats(m_ColumnEdit.ValueFormatMut.DateFormat)]);
     comboBoxDateFormat.EndUpdate();
 
     checkedListBoxDateFormats.BeginUpdate();
     checkedListBoxDateFormats.Items.Clear();
-    checkedListBoxDateFormats.Items.AddRange(DateTimeConstants.CommonDateTimeFormats(m_ColumnEdit.ValueFormatMut.DateFormat).ToArray());
+    checkedListBoxDateFormats.Items.AddRange([.. DateTimeConstants.CommonDateTimeFormats(m_ColumnEdit.ValueFormatMut.DateFormat)]);
     checkedListBoxDateFormats.EndUpdate();
 
     // Check all items in parts

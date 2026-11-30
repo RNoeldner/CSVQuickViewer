@@ -1,11 +1,11 @@
 #define MyAppTitle "Csv Quick Viewer"
 #define MyAppName "CsvQuickViewer"
-#define MyOutputDir ".\bin\Release\net8.0-windows"
-#define MyAppVersion (FileExists(MyOutputDir + "\\" +  MyAppName + ".exe") ? GetVersionNumbersString(MyOutputDir + "\\" +  MyAppName + ".exe") : "1.0.0.0")
+#define MyOutputDir ".\bin\Release\net11.0-windows"
+#define MyAppVersion (FileExists(MyOutputDir + "\" + MyAppName + ".exe") ? GetVersionNumbersString(MyOutputDir + "\" + MyAppName + ".exe") : "1.0.0.0")
 
 [Setup]
 AppVersion={#MyAppVersion}
-OutputBaseFilename={#MyAppName}Installer.Net8
+OutputBaseFilename={#MyAppName}Installer.Net11
 DefaultDirName={localappdata}\{#MyAppName}
 AppName={#MyAppName}
 OutputDir=..\Setup
@@ -22,17 +22,16 @@ Name: "startmenuicon"; Description: "Create a Start Menu shortcut"; GroupDescrip
 Name: "registerext"; Description: "Associate .EIHconf files with {#MyAppTitle}"; GroupDescription: "Optional actions:"
 
 [Files]
-Source: "{#MyOutputDir}\CSV*.*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
-Source: "{#MyOutputDir}\*"; DestDir: "{app}"; Flags: recursesubdirs
+Source: "{#MyOutputDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Registry]
-; --- Delimited Text Values  ---
+; --- Delimited Text Values ---
 Root: HKCU; Subkey: "Software\Classes\.csv"; ValueType: string; ValueName: ""; ValueData: "{#MyAppName}"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\{#MyAppName}"; ValueType: string; ValueName: ""; ValueData: "Delimited Text File"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\{#MyAppName}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppName}.exe,0"
 Root: HKCU; Subkey: "Software\Classes\{#MyAppName}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppName}.exe"" ""%1"""
 
-; --- TAB (alias for TSV) ---
+; --- TAB and Delimited Aliases ---
 Root: HKCU; Subkey: "Software\Classes\.tab"; ValueType: string; ValueName: ""; ValueData: "{#MyAppName}"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.psv"; ValueType: string; ValueName: ""; ValueData: "{#MyAppName}"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.ssv"; ValueType: string; ValueName: ""; ValueData: "{#MyAppName}"; Flags: uninsdeletevalue
@@ -40,11 +39,11 @@ Root: HKCU; Subkey: "Software\Classes\.dsv"; ValueType: string; ValueName: ""; V
 Root: HKCU; Subkey: "Software\Classes\.txt"; ValueType: string; ValueName: ""; ValueData: "{#MyAppName}"; Flags: uninsdeletevalue
 
 [Icons]
-; Start Menu 
+; Start Menu
 Name: "{autoprograms}\{#MyAppTitle}\{#MyAppTitle}"; Filename: "{app}\{#MyAppName}.exe"; Tasks: startmenuicon
 Name: "{autoprograms}\{#MyAppTitle}\Uninstall {#MyAppTitle}"; Filename: "{uninstallexe}"; Tasks: startmenuicon
 
-; Desktop shortcut 
+; Desktop shortcut
 Name: "{autodesktop}\{#MyAppTitle}"; Filename: "{app}\{#MyAppName}.exe"; Tasks: desktopicon
 
 [Run]
@@ -56,14 +55,14 @@ Type: dirifempty; Name: "{userappdata}\{#MyAppName}"
 Type: dirifempty; Name: "{app}"
 
 [Code]
-function IsDotNet8Installed(): Boolean;
+function IsDotNet11DesktopInstalled(): Boolean;
 var
   ResultCode: Integer;
   TempFile: string;
   Lines: TStringList;
   i: Integer;
 begin
-  WizardForm.StatusLabel.Caption := 'Checking for .NET 8 runtime...';
+  WizardForm.StatusLabel.Caption := 'Checking for .NET 11 Desktop runtime...';
   WizardForm.Update;
   Result := False;
   TempFile := ExpandConstant('{tmp}\dotnet.txt');
@@ -72,8 +71,8 @@ begin
     Lines := TStringList.Create;
     try
       Lines.LoadFromFile(TempFile);
-      for i := 0 to Lines.Count-1 do
-        if Pos('Microsoft.NETCore.App 8.', Lines[i]) > 0 then
+      for i := 0 to Lines.Count - 1 do
+        if Pos('Microsoft.WindowsDesktop.App 11.', Lines[i]) > 0 then
         begin
           Result := True;
           Break;
@@ -82,25 +81,23 @@ begin
       Lines.Free;
     end;
   end;
-  
-   if Result then
-    WizardForm.StatusLabel.Caption := '.NET 8 runtime detected.'
+
+  if Result then
+    WizardForm.StatusLabel.Caption := '.NET 11 Desktop runtime detected.'
   else
-    WizardForm.StatusLabel.Caption := '.NET 8 runtime NOT found!';
-    
+    WizardForm.StatusLabel.Caption := '.NET 11 Desktop runtime NOT found!';
+
   WizardForm.Update;
 end;
 
 procedure InitializeWizard();
 begin
-  if not IsDotNet8Installed() then
+  if not IsDotNet11DesktopInstalled() then
   begin
-     MsgBox('.NET 8 runtime is not installed. The application will likely not run.' + #13#10 +
-       'It might run on a later version, but this is not guaranteed.' + #13#10 +
-       'Please download .NET Desktop Runtime 8 from https://dotnet.microsoft.com/download/dotnet/8.0',
-           mbError, MB_OK);
-     WizardForm.Close;
-    // Abort();  // Stop the installer immediately
+    MsgBox('.NET 11 Desktop runtime is not installed. The application will likely not run.' + #13#10 +
+      'Please download .NET Desktop Runtime 11 from https://dotnet.microsoft.com/download/dotnet/11.0',
+      mbError, MB_OK);
+    Abort();
   end;
 end;
 
@@ -112,12 +109,10 @@ begin
   begin
     if UninstallSilent then
     begin
-      // Silent uninstall: do not prompt
-      RemoveData := False; // set True to automatically remove
+      RemoveData := False;
     end
     else
     begin
-      // Interactive uninstall: ask user
       RemoveData := MsgBox(
         'Do you want to remove all local settings and data for {#MyAppTitle}?',
         mbConfirmation, MB_YESNO) = IDYES;

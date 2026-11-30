@@ -11,7 +11,7 @@
     <OutputType>Library</OutputType>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <NeutralLanguage>en-US</NeutralLanguage>
-    <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;netstandard2.0</TargetFrameworks>
 		<LangVersion>latest</LangVersion>
     <SignAssembly>True</SignAssembly>
     <Nullable>enable</Nullable>
@@ -43,6 +43,7 @@
     <None Remove="UserInterfaceSettings\**" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="FileReader\BaseFileReaderTyped.cs" />
     <Compile Remove="FileSetting\BaseSettingPhysicalFile.cs" />
     <Compile Remove="FileSetting\BaseSettings.cs" />
     <Compile Remove="FileSetting\BaseSettingsValidator.cs" />
@@ -60,7 +61,7 @@
     <EmbeddedResource Include="DateTimeFormats.txt" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Roslynator.Analyzers" Version="5.0.1">
       <PrivateAssets>all</PrivateAssets>

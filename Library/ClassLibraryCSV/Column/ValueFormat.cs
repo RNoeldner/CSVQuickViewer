@@ -28,7 +28,7 @@ namespace CsvTools;
 public sealed record ValueFormat
 {
   /// <summary> The default date format "MM/dd/yyyy"; as Americans expect everything to be their way ;) </summary>
-  public const string CDateFormatDefault = "MM/dd/yyyy";
+  public const string cDateFormatDefault = "MM/dd/yyyy";
 
   private const char cDateSeparatorDefaultChar = '/';
 
@@ -103,7 +103,7 @@ public sealed record ValueFormat
   [JsonConstructor]
   public ValueFormat(
     DataTypeEnum? dataType = DataTypeEnum.String,
-    string? dateFormat = CDateFormatDefault,
+    string? dateFormat = cDateFormatDefault,
     string? dateSeparator = CDateSeparatorDefault,
     string? timeSeparator = CTimeSeparatorDefault,
     string? numberFormat = CNumberFormatDefault,
@@ -131,7 +131,7 @@ public sealed record ValueFormat
     ReadFolder = readFolder ?? string.Empty;
     WriteFolder = writeFolder ?? string.Empty;
     FileOutPutPlaceholder = fileOutPutPlaceholder ?? string.Empty;
-    DateFormat = dateFormat ?? CDateFormatDefault;
+    DateFormat = dateFormat ?? cDateFormatDefault;
     DateSeparator = (dateSeparator ?? CDateSeparatorDefault).FromText();
     TimeSeparator = (timeSeparator ?? CTimeSeparatorDefault).FromText();
     NumberFormat = numberFormat ?? CNumberFormatDefault;
@@ -206,7 +206,7 @@ public sealed record ValueFormat
   ///   Gets or sets the date format. 
   /// </summary>
   /// <value>The date format.</value>
-  [DefaultValue(CDateFormatDefault)]
+  [DefaultValue(cDateFormatDefault)]
   public string DateFormat { get; }
 
   /// <summary>

@@ -43,6 +43,7 @@ public partial class FormTextDisplay : ResizeForm
 
   [Browsable(false)]
   [Bindable(false)]
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public Action<string>? SaveAction { get; set; }
 
   private void ButtonCancel_Click(object sender, EventArgs e)

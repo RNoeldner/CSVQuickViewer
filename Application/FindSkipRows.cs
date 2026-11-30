@@ -77,7 +77,8 @@ public partial class FindSkipRows : ResizeForm, INotifyPropertyChanged
   }
 
   public event PropertyChangedEventHandler? PropertyChanged;
-
+  
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public string CommentLine
   {
     get => m_CommentLine;
@@ -90,6 +91,7 @@ public partial class FindSkipRows : ResizeForm, INotifyPropertyChanged
     }
   }
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public char EscapePrefixChar
   {
     get => m_EscapePrefixChar; set
@@ -101,6 +103,7 @@ public partial class FindSkipRows : ResizeForm, INotifyPropertyChanged
     }
   }
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public char FieldDelimiterChar
   {
     get => m_FieldDelimiterChar; set
@@ -112,6 +115,7 @@ public partial class FindSkipRows : ResizeForm, INotifyPropertyChanged
     }
   }
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public char FieldQualifierChar
   {
     get => m_FieldQualifierChar; set
@@ -123,6 +127,7 @@ public partial class FindSkipRows : ResizeForm, INotifyPropertyChanged
     }
   }
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public int SkipRows
   {
     get => m_SkipRows;

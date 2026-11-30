@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <UseWindowsForms>true</UseWindowsForms>
-    <TargetFrameworks>net472;net8.0-windows</TargetFrameworks>
+    <TargetFrameworks>net472;net11.0-windows</TargetFrameworks>
+	  <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 		<LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -61,7 +62,7 @@
     <EmbeddedResource Include="Resources\warning.png" />
   </ItemGroup>
   <ItemGroup>
-      <PackageReference Include="System.Resources.Extensions" Version="10.0.14" />
+      <PackageReference Include="System.Resources.Extensions" Version="11.0.0" />
     <PackageReference Include="FCTB" Version="2.16.24" NoWarn="NU1701" />
     <PackageReference Include="Microsoft-WindowsAPICodePack-Shell" Version="1.1.5" />
     <PackageReference Include="Roslynator.Analyzers" Version="5.0.1">

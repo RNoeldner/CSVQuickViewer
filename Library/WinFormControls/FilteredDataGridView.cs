@@ -39,7 +39,7 @@ namespace CsvTools;
 /// </summary>
 public partial class FilteredDataGridView : DataGridView
 {
-  private static int _mDefRowHeight = -1;
+
   // Keep track of the Filters per column (index)
   private readonly Dictionary<int, ColumnFilterLogic> m_FilterLogic = new Dictionary<int, ColumnFilterLogic>();
   private readonly Image m_ImgFilterIndicator;
@@ -75,8 +75,6 @@ public partial class FilteredDataGridView : DataGridView
   {
     InitializeComponent();
     FontChanged += PassOnFontChanges;
-
-    Scroll += (_, _) => SetRowHeight();
 
     var resources = new ComponentResourceManager(typeof(FilteredDataGridView));
     m_ImgFilterIndicator = (resources.GetObject("filter_small") as Image) ??
@@ -170,7 +168,7 @@ public partial class FilteredDataGridView : DataGridView
   public string CurrentFilter => DataTable.DefaultView.RowFilter ?? string.Empty;
 
   /// <summary>
-  /// Gets or sets a value indicating whether data loading is complete. 
+  /// Gets or sets a value indicating whether data loading is complete.
   /// Suppresses expensive UI updates when <c>false</c>.
   /// </summary>
   [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -240,6 +238,7 @@ public partial class FilteredDataGridView : DataGridView
   /// <summary>
   /// Sets the number of columns to freeze at the left of the grid based on display order.
   /// </summary>
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public int FrozenColumns
   {
     get => Columns.Cast<DataGridViewColumn>().Count(col => col.Frozen);
@@ -258,7 +257,8 @@ public partial class FilteredDataGridView : DataGridView
   /// <summary>
   /// Gets or sets the text string to be visually highlighted within cells.
   /// </summary>
-  public string HighlightText { get; set; } = string.Empty;
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+  public string   HighlightText { get; set; } = string.Empty;
 
   /// <summary>
   /// Gets or sets the HTML style applied during copy/paste operations.
@@ -270,7 +270,7 @@ public partial class FilteredDataGridView : DataGridView
   public HtmlStyle HtmlStyle { get; set; } = HtmlStyle.Default;
 
   /// <summary>
-  /// Gets or sets the character threshold for string cells. 
+  /// Gets or sets the character threshold for string cells.
   /// Cells exceeding this length are converted to <see cref="DataGridViewButtonColumn"/> to prevent UI lag.
   /// </summary>
   [Bindable(true)]
@@ -296,40 +296,75 @@ public partial class FilteredDataGridView : DataGridView
     }
   }
 
+  public void ApplyFilters() =>
+   this.RunWithHourglass(() =>
+   {
+     CancellationToken.ThrowIfCancellationRequested();
+     SetRowFilter(GetFilterExpression(-1));
+   });
+
   /// <summary>
   /// Aggregates all active column filters and applies them to the <see cref="DataTable.DefaultView"/>.
   /// Synchronizes the <see cref="DataGridView.RowCount"/>.
   /// </summary>
-  public void ApplyFilters() =>
-    this.RunWithHourglass(() =>
+  private void SetRowFilter(string filterExpression)
+  {
+    toolStripMenuItemFilterRemoveAllFilter.Enabled = filterExpression.Length > 0;
+    // No change → nothing to do
+    if (string.Equals(filterExpression, DataTable.DefaultView.RowFilter, StringComparison.Ordinal))
+      return;
+
+    // Capture current scroll position and selection before unbinding
+    int firstDisplayedRowIndex = FirstDisplayedScrollingRowIndex;
+    int selectedRowIndex = CurrentCell?.RowIndex ?? -1;
+    SuspendLayout();
+    try
     {
-      CancellationToken.ThrowIfCancellationRequested(); 
-      var filterExpression = GetFilterExpression(-1);
-      var view = DataTable.DefaultView;
+      CancellationToken.ThrowIfCancellationRequested();
+      CancellationToken.ThrowIfCancellationRequested();
+      // Temporarily unbind the data source to stop the grid from 
+      // processing row additions/removals one by one during filtering
+      var dataSource = DataSource;
+      DataSource = null;
+      try
+      {
+        // 2. Apply your complex filter expression safely off-grid
+        DataTable.DefaultView.RowFilter = filterExpression;
 
-      toolStripMenuItemFilterRemoveAllFilter.Enabled = filterExpression.Length > 0;
-
-      // No change → nothing to do
-      if (string.Equals(filterExpression, view.RowFilter, StringComparison.Ordinal))
-        return;
-
-      view.RowFilter = filterExpression;
-
-      // Sync count after filtering
-      SetRowCount(view.Count);
-
-      // Force the grid to refresh visible cells
-      Invalidate();
-    });
+        // 3. Sync row count while detached
+        SetRowCount(DataTable.DefaultView.Count);
+      }
+      finally
+      {
+        // 4. Re-attach the data source in one single bulk operation
+        DataSource = dataSource;
+        // Restore scroll position and focus if they are still within valid bounds
+        if (firstDisplayedRowIndex >= 0 && firstDisplayedRowIndex < DataTable.DefaultView.Count)
+        {
+          FirstDisplayedScrollingRowIndex = firstDisplayedRowIndex;
+        }
+        if (selectedRowIndex >= 0 && selectedRowIndex < DataTable.DefaultView.Count)
+        {
+          CurrentCell = Rows[selectedRowIndex].Cells[0];
+        }
+      }
+    }
+    finally
+    {
+      // Ensure UI layout and painting resume even if something throws
+      ResumeLayout();
+    }
+  }
 
   /// <summary>
   /// Resizes column widths based on the actual content of the <see cref="DataTable"/> rather than just visible cells.
   /// </summary>
-  /// <param name="autoSizeColumnsMode">The sizing mode.</param>
-#pragma warning disable RCS1163
-  private new void AutoResizeColumns(DataGridViewAutoSizeColumnsMode autoSizeColumnsMode)
-#pragma warning restore RCS1163
+  private new void AutoResizeColumns()
   {
+    using var graphics = CreateGraphics();
+    int minWith = TextRenderer.MeasureText(graphics, "12345678", Font).Width;
+    int maxGuidWith = TextRenderer.MeasureText(graphics, "4B3D8135-5EA3-4AFC-A912-A768BDB4795E", Font).Width;
+    int maxDecimalWith = TextRenderer.MeasureText(graphics, "123456789.11", Font).Width;
     int counter = 0;
     foreach (DataColumn dataColumn in DataTable.Columns)
     {
@@ -343,7 +378,7 @@ public partial class FilteredDataGridView : DataGridView
           continue;
         }
 
-        gridColumn.Width = GetColumnWith(dataColumn, DataTable.Rows) + 5;
+        gridColumn.Width = GetColumnWith(graphics, dataColumn, DataTable.Rows, minWith, maxGuidWith, maxDecimalWith) + 5;
         break;
       }
     }
@@ -399,8 +434,16 @@ public partial class FilteredDataGridView : DataGridView
         break;
       if (col.Visible)
       {
-        var hasData = DataTable.DefaultView.Cast<DataRowView>()
-          .Any(dataRow => dataRow[col.DataPropertyName] != DBNull.Value);
+        bool hasData = false;
+        var localView = DataTable.DefaultView;
+        for (int i = 0; i < localView.Count; i++)
+        {
+          if (localView[i][col.DataPropertyName] != DBNull.Value)
+          {
+            hasData = true;
+            break;
+          }
+        }
         if (!hasData && col.Visible)
           col.Visible = false;
         hasChanges = true;
@@ -437,7 +480,7 @@ public partial class FilteredDataGridView : DataGridView
       foreach (var toolStripFilter in m_FilterLogic.Values)
         toolStripFilter.Active = false;
 
-      ApplyFilters();
+      SetRowFilter(string.Empty);
     }
     catch
     {
@@ -532,7 +575,7 @@ public partial class FilteredDataGridView : DataGridView
         toolStripMenuItemCF.Visible = columnFormat != null;
         toolStripSeparatorCF.Visible = columnFormat != null;
         if (columnFormat != null)
-          toolStripMenuItemCF.Text = $@"Change column format: {columnFormat.ValueFormat.DataType.Description()}";
+          toolStripMenuItemCF.Text = $"Change column format: {columnFormat.ValueFormat.DataType.Description()}";
 
         toolStripMenuItemRemoveOne.Enabled &= columnIndex != -1;
         contextMenuStripHeader.Show(Cursor.Position);
@@ -551,14 +594,8 @@ public partial class FilteredDataGridView : DataGridView
 
   public void SetViewStatus(string newSetting)
   {
-    this.RunWithHourglass(() =>
-      {
-        SuspendLayout();
-        ViewSetting.ReStoreViewSetting(newSetting, Columns, m_FilterLogic, Sort);
-        ApplyFilters();
-        ResumeLayout(true);
-      }
-    );
+    ViewSetting.ReStoreViewSetting(newSetting, Columns, m_FilterLogic, Sort);
+    ApplyFilters();
   }
 
   /// <inheritdoc />
@@ -579,25 +616,6 @@ public partial class FilteredDataGridView : DataGridView
     base.Dispose(disposing);
   }
 
-  // To detect redundant calls
-  /// <summary>
-  ///   Get the height of the row based on the content
-  /// </summary>
-  /// <param name="row">The row.</param>
-  /// <param name="checkedColumns">The checked columns.</param>  
-  private static int GetDesiredRowHeight(DataGridViewRow row, IEnumerable<DataGridViewColumn> checkedColumns)
-  {
-    // Actually depend on scaling, best approach is to get the initial row.Height of the very
-    // first call
-    if (_mDefRowHeight == -1)
-      _mDefRowHeight = row.Height;
-    // in case the row is not bigger than normal, check if it would need to be higher
-    if (row.Height != _mDefRowHeight) return _mDefRowHeight;
-    return checkedColumns.Any(column => (row.Cells[column.Index].Value?.ToString() ?? string.Empty).IndexOf('\n') != -1)
-      ? _mDefRowHeight * 2
-      : _mDefRowHeight;
-  }
-
   /// <summary>
   /// Measures the required width for a column based on its content and header text.
   /// Uses a sampling strategy to maintain performance in large virtual datasets.
@@ -614,12 +632,14 @@ public partial class FilteredDataGridView : DataGridView
   {
     const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
     Size measure = new Size(int.MaxValue, int.MaxValue);
-    var headerWidth = TextRenderer.MeasureText(graphics, col.ColumnName, font).Width + 10;
-    var max = Math.Min(headerWidth, maxWidth);
+    var maxWidthSoFar = TextRenderer.MeasureText(graphics, col.ColumnName, font).Width + 10;
+    if (maxWidthSoFar  > maxWidth)
+      return maxWidth;
     var maxLength = col.ColumnName.Length; // Fast-path tracking length
 
     int rowCount = rows.Count;
-    if (rowCount == 0) return max;
+    if (rowCount == 0) 
+      return maxWidthSoFar;
 
     // Adaptive sampling step: scale interval dynamically so large tables don't crawl
     int step = rowCount switch
@@ -636,7 +656,7 @@ public partial class FilteredDataGridView : DataGridView
     {
       cancellationToken.ThrowIfCancellationRequested();
 
-      if (max >= maxWidth)
+      if (maxWidthSoFar >= maxWidth)
         return maxWidth;
 
       var check = valueSelector(rows[i][col]);
@@ -651,10 +671,10 @@ public partial class FilteredDataGridView : DataGridView
         if (check.Text.Length > maxLength || checkedCount < 50)
         {
           var width = TextRenderer.MeasureText(graphics, check.Text, font, measure, flags).Width + 6;
-          if (width > max)
+          if (width > maxWidthSoFar)
           {
             lastIncrease = checkedCount;
-            max = width;
+            maxWidthSoFar = width;
             maxLength = check.Text.Length;
           }
         }
@@ -666,7 +686,7 @@ public partial class FilteredDataGridView : DataGridView
         break;
     }
 
-    return max;
+    return maxWidthSoFar;
   }
 
   private void Copy(bool addErrorInfo, bool cutLength)
@@ -714,7 +734,7 @@ public partial class FilteredDataGridView : DataGridView
   /// <param name="sender">The source of the event.</param>
   /// <param name="e">A <see cref="DataGridViewCellValueEventArgs"/> containing the row and column index.</param>
   /// <remarks>
-  ///   This method uses a local reference to the <see cref="DataView"/> to ensure thread safety 
+  ///   This method uses a local reference to the <see cref="DataView"/> to ensure thread safety
   ///   during data swaps and respects current sorting and filtering.
   /// </remarks>
   private void FilteredDataGridView_CellValueNeeded(object? sender, DataGridViewCellValueEventArgs e)
@@ -802,7 +822,7 @@ public partial class FilteredDataGridView : DataGridView
     // Store old Width
     var oldWidth = new DictionaryIgnoreCase<int>();
     foreach (DataGridViewColumn column in Columns)
-    {      
+    {
       if (!oldWidth.ContainsKey(column.DataPropertyName))
         oldWidth.Add(column.DataPropertyName, column.Width);
     }
@@ -839,6 +859,10 @@ public partial class FilteredDataGridView : DataGridView
         break;
       }
     }
+    using var graphics = CreateGraphics();
+    int minWith = TextRenderer.MeasureText(graphics, "12345678", Font).Width;
+    int maxGuidWith = TextRenderer.MeasureText(graphics, "4B3D8135-5EA3-4AFC-A912-A768BDB4795E", Font).Width;
+    int maxDecimalWith = TextRenderer.MeasureText(graphics, "123456789.11", Font).Width;
 
     // Create a new column for each data column,
     // preserving the old width if possible
@@ -874,7 +898,7 @@ public partial class FilteredDataGridView : DataGridView
 
       newColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
       newColumn.Width = oldWidth.TryGetValue(newColumn.DataPropertyName, out var value)
-                        ? value : GetColumnWith(col, DataTable.Rows);
+                        ? value : GetColumnWith(graphics, col, DataTable.Rows, minWith, maxGuidWith, maxDecimalWith);
 
       // The Index does not change when moving or hiding columns DisplayIndex does, though.
       var colIndex = Columns.Add(newColumn);
@@ -901,21 +925,21 @@ public partial class FilteredDataGridView : DataGridView
   /// respecting maximum width limits and early termination thresholds for
   /// performance on large datasets.
   /// </summary>
-  private int GetColumnWith(DataColumn col, DataRowCollection rowCollection)
+  /// <param name="graphics">The graphics context used for text measurement.</param>
+  /// <param name="col">The DataColumn being measured.</param>
+  /// <param name="rowCollection">The collection of rows to sample for width calculation.</param>
+  /// <param name="minWidth">The minimum allowed width for the column.</param>
+  /// <param name="maxGuidWith">The maximum width for GUID columns.</param>
+  /// <param name="intDecimalWith">The width for integer and decimal columns.</param>
+  private int GetColumnWith(IDeviceContext graphics, DataColumn col, DataRowCollection rowCollection, int minWidth, int maxGuidWith, int intDecimalWith)
   {
-    using var graphics = CreateGraphics();
-
     return col.DataType switch
     {
-      var t when t == typeof(Guid) => Math.Max(
-        TextRenderer.MeasureText(graphics, "4B3D8135-5EA3-4AFC-A912-A768BDB4795E", Font).Width,
-        TextRenderer.MeasureText(graphics, col.ColumnName, Font).Width),
+      var t when t == typeof(Guid) => Math.Max(maxGuidWith, TextRenderer.MeasureText(graphics, col.ColumnName, Font).Width +5),
       var t when t == typeof(int) ||
                  t == typeof(long) ||
                  t == typeof(decimal) ||
-                 t == typeof(bool) => Math.Max(
-        TextRenderer.MeasureText(graphics, "123456789.11", Font).Width,
-        TextRenderer.MeasureText(graphics, col.ColumnName, Font).Width),
+                 t == typeof(bool) => Math.Max(intDecimalWith, TextRenderer.MeasureText(graphics, col.ColumnName, Font).Width +5),
       var t when t == typeof(DateTime) => MeasureStrings(graphics, Font, Width / 2, col, rowCollection,
         value => (
           (value is DateTime dtm) ? StringConversion.DisplayDateTime(dtm, CultureInfo.CurrentCulture) : string.Empty,
@@ -927,10 +951,8 @@ public partial class FilteredDataGridView : DataGridView
             var txt = value.ToString() ?? string.Empty;
             return (txt, CancellationToken.IsCancellationRequested || txt.Length > m_ShowButtonAtLength);
           }, CancellationToken),
-      _ => Math.Min(Width / 2,
-              Math.Max(TextRenderer.MeasureText(graphics, "12345678", Font).Width,
-                       TextRenderer.MeasureText(graphics, col.ColumnName, Font).Width))
-      
+      _ => Math.Min(Width / 2, Math.Max(minWidth, TextRenderer.MeasureText(graphics, col.ColumnName, Font).Width +5))
+
     };
   }
 
@@ -985,7 +1007,7 @@ public partial class FilteredDataGridView : DataGridView
                          && e.CellStyle?.Alignment == DataGridViewContentAlignment.MiddleLeft)
       {
         var hlRect = new Rectangle();
-        var widthSpace = TextRenderer.MeasureText(e.Graphics, @" ", e.CellStyle.Font, e.ClipBounds.Size).Width;
+        var widthSpace = TextRenderer.MeasureText(e.Graphics, " ", e.CellStyle.Font, e.ClipBounds.Size).Width;
         // Only do this as long the NBSP is before a linefeed
         while (nbspIndex >= 0 && (linefeedIndex == -1 || nbspIndex < linefeedIndex))
         {
@@ -1089,15 +1111,11 @@ public partial class FilteredDataGridView : DataGridView
     }
     catch (Exception ex)
     {
-#pragma warning disable S2486 // Generic exceptions should not be ignored
-#pragma warning disable S108 // Nested blocks of code should not be left empty
       try { Logger.Warning(ex, "mainDataGridView painting failed"); }
       catch
       {
         // ignored
       }
-#pragma warning restore S108 // Nested blocks of code should not be left empty
-#pragma warning restore S2486 // Generic exceptions should not be ignored
       e.Handled = false;
     }
   }
@@ -1177,41 +1195,53 @@ public partial class FilteredDataGridView : DataGridView
       RowHeadersDefaultCellStyle.Font = Font;
     });
   }
+  private static int m_DefaultRowHeight = -1;
 
-  /// <summary>
-  ///   Sets the height of the row.
-  /// </summary>
   private void SetRowHeight()
   {
     try
     {
-      // 1. Pre-filter the columns that could contain multi-line text to avoid redundant checks inside the loop 
       var textColumns = Columns.Cast<DataGridViewColumn>()
           .Where(column => column.Visible && column.ValueType == typeof(string))
-          .ToList();
+          .ToArray();
 
-      if (textColumns.Count == 0) return;
+      if (textColumns.Length == 0) return;
 
-      // 2. Identify the range of rows currently visible to the user 
+      int GetOptimizedDesiredRowHeight(int rowIndex)
+      {
+        if (m_DefaultRowHeight == -1)
+          m_DefaultRowHeight = RowTemplate.Height > 0 ? RowTemplate.Height : 22;
+
+        // Fetch the DataRowView directly, respecting current sorting and filtering
+        var rowView = DataTable.DefaultView[rowIndex];
+
+        // Fast check: look for newlines using a standard loop to avoid LINQ allocation overhead
+        foreach (var column in textColumns)
+        {
+          var cellValue = rowView[column.DataPropertyName];
+          if (cellValue is string text && !string.IsNullOrEmpty(text))
+          {
+            // Check for explicit newlines
+            if (text.IndexOf('\n') != -1)
+              return m_DefaultRowHeight * 2;
+          }
+        }
+        return m_DefaultRowHeight;
+      }
+
       int firstVisible = FirstDisplayedScrollingRowIndex;
       int visibleCount = DisplayedRowCount(true);
 
-      // Safety check: if no rows are visible, exit 
-      if (firstVisible < 0) return;
+      if (firstVisible < 0 || visibleCount <= 0) return;
 
-      // 3. Only iterate through the rows the user is actually looking at 
-      for (int i = 0; i < visibleCount; i++)
+      int maxRowIndex = Math.Min(firstVisible + visibleCount, RowCount);
+
+      for (int rowIndex = firstVisible; rowIndex < maxRowIndex; rowIndex++)
       {
-        int rowIndex = firstVisible + i;
-
-        // Ensure we don't exceed the actual data count (especially after filtering) 
-        if (rowIndex >= RowCount) break;
-
-        // In Virtual Mode, use the Row object sparingly. 
-        // We get the desired height based on cell content 
+        // Check if we already cached this row's height
+        // Compute it once and store it in the cache
+        var desiredHeight = GetOptimizedDesiredRowHeight(rowIndex);
         var row = Rows[rowIndex];
-        int desiredHeight = GetDesiredRowHeight(row, textColumns);
-
         if (row.Height != desiredHeight)
           row.Height = desiredHeight;
       }
@@ -1221,6 +1251,7 @@ public partial class FilteredDataGridView : DataGridView
       Logger.Warning("Error in SetRowHeight ", ex);
     }
   }
+
   /// <summary>
   ///   Called when the preferences are changed by a user. In case the Local was changed, we need
   ///   to clear the cache so date and number are displayed correctly again

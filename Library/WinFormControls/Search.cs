@@ -67,6 +67,7 @@ public class Search : UserControl
   /// </summary>
   public event EventHandler? OnSearchPrev;
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public string SearchText
   {
     get => m_SearchText;

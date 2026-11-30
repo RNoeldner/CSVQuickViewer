@@ -43,8 +43,11 @@ public class TimedMessage : ResizeForm
 #pragma warning disable CS8618
   public TimedMessage() => InitializeComponent();
 #pragma warning restore CS8618
+
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public double Duration { get; set; } = 4.0;
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public string Html
   {
     set
@@ -66,6 +69,7 @@ public class TimedMessage : ResizeForm
     }
   }
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public string Message
   {
     set => m_TextBox.Text = value.HandleCrlfCombinations(Environment.NewLine);

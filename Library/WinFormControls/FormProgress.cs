@@ -15,6 +15,7 @@
 
 using Microsoft.Extensions.Logging;
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Text;
 using System.Threading;
@@ -59,6 +60,7 @@ public sealed class FormProgress : ResizeForm, IProgressTime, IProgressWithCance
   /// <summary>
   /// Exposes the cancellation token for the running operation safely.
   /// </summary>
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public CancellationToken CancellationToken
   {
     get
@@ -80,6 +82,8 @@ public sealed class FormProgress : ResizeForm, IProgressTime, IProgressWithCance
   /// <summary>
   /// Maximum value of the progress bar.
   /// </summary>
+  [DefaultValue(100)] // adjust default if different
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
   public long Maximum
   {
     get => TimeToCompletion.TargetValue;

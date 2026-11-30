@@ -140,6 +140,7 @@ public class QuotingControl : UserControl, INotifyPropertyChanged
 
   [Bindable(true)]
   [Browsable(true)]
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public bool ContextSensitiveQualifier
   {
     get => m_ContextSensitiveQualifier;
@@ -153,7 +154,7 @@ public class QuotingControl : UserControl, INotifyPropertyChanged
     }
   }
 
-  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   [Bindable(true)]
   [Browsable(true)]
   public bool DuplicateQualifierToEscape
@@ -222,7 +223,7 @@ public class QuotingControl : UserControl, INotifyPropertyChanged
 
   /// <summary>
   ///   In case of a Write only setting things will be hidden
-  /// </summary>    
+  /// </summary>
   [DefaultValue(false)]
   [Category("Appearance")]
   [Bindable(true)]

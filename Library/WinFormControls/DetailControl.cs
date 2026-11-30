@@ -114,6 +114,7 @@ public sealed partial class DetailControl : UserControl
   [Browsable(true)]
   [TypeConverter(typeof(DataGridViewCellStyleConverter))]
   [Category("Appearance")]
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public DataGridViewCellStyle AlternatingRowDefaultCellStyle
   {
     // ReSharper disable once UnusedMember.Global : Needed for Forms Designer
@@ -156,6 +157,7 @@ public sealed partial class DetailControl : UserControl
   [Browsable(true)]
   [TypeConverter(typeof(DataGridViewCellStyleConverter))]
   [Category("Appearance")]
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public DataGridViewCellStyle DefaultCellStyle
   {
     // ReSharper disable once UnusedMember.Global
@@ -168,7 +170,8 @@ public sealed partial class DetailControl : UserControl
   /// <summary>
   ///   A File Setting
   /// </summary>
-  public FillGuessSettings? FillGuessSettings
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public FillGuessSettings? FillGuessSettings
   {
     get => mainDataGridView.FillGuessSettings;
     set => mainDataGridView.FillGuessSettings = value;
@@ -177,6 +180,7 @@ public sealed partial class DetailControl : UserControl
   /// <summary>
   /// Sets the number of columns to freeze at the left of the grid based on display order.
   /// </summary>
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public int FrozenColumns
   {
     get => mainDataGridView.FrozenColumns;
@@ -196,6 +200,7 @@ public sealed partial class DetailControl : UserControl
   /// <summary>
   ///   General Setting that determines if the menu is display in the bottom of a detail control
   /// </summary>
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public bool MenuDown
   {
     // ReSharper disable once UnusedMember.Global : Needed for Forms Designer
@@ -227,12 +232,14 @@ public sealed partial class DetailControl : UserControl
     }
   }
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public string SearchText
   {
     get => searchControl.SearchText;
     set => searchControl.SearchText = value;
   }
 
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   [Bindable(false)]
   [Browsable(true)]
   [Category("Appearance")]
@@ -283,6 +290,7 @@ public sealed partial class DetailControl : UserControl
   ///   Sets the name of the unique field.
   /// </summary>
   /// <value>The name of the unique field.</value>
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
   public IEnumerable<string>? UniqueFieldName
   {
     get => m_UniqueFieldName;
@@ -848,10 +856,18 @@ public sealed partial class DetailControl : UserControl
         using var newData = await m_SteppedDataTableLoader.GetNextBatch(duration, progress);
         if (newData.Rows.Count > 0)
         {
-          m_FilterDataTable.OriginalTable.BeginLoadData();
-          try { m_FilterDataTable.OriginalTable.Merge(newData, preserveChanges: false, MissingSchemaAction.Error); }
-          finally { m_FilterDataTable.OriginalTable.EndLoadData(); }
-          await RefreshDisplayAndFilterAsync(GetCurrentRowFilterType(), progress.CancellationToken);
+          SuspendLayout();
+          try
+          {
+            m_FilterDataTable.OriginalTable.BeginLoadData();
+            try { m_FilterDataTable.OriginalTable.Merge(newData, preserveChanges: false, MissingSchemaAction.Error); }
+            finally { m_FilterDataTable.OriginalTable.EndLoadData(); }
+            await RefreshDisplayAndFilterAsync(GetCurrentRowFilterType(), progress.CancellationToken);
+          }
+          finally
+          {
+            ResumeLayout();
+          }
           System.Media.SystemSounds.Beep.Play();
         }
       }
@@ -1001,7 +1017,7 @@ public sealed partial class DetailControl : UserControl
     if (IsDisposed || m_FilterDataTable is null)
       return;
 
-    using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+    using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
     // Link the caller's cancellation token with our timeout token
     using var combinedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
     try
@@ -1022,9 +1038,16 @@ public sealed partial class DetailControl : UserControl
         UpdateFilterTypeItems(filterType, warnings, errors, warningOrErrors, newDt.Rows.Count);
 
         combinedCts.Token.ThrowIfCancellationRequested();
-        // 3. Apply New Data
-        mainDataGridView.DataTable = newDt;
-
+        mainDataGridView.SuspendLayout();
+        try
+        {
+          // 3. Apply New Data
+          mainDataGridView.DataTable = newDt;
+        }
+        finally
+        {
+          mainDataGridView.ResumeLayout();
+        }
         // 3b. Clear all visual glyphs from headers
         foreach (DataGridViewColumn col in mainDataGridView.Columns)
           col.HeaderCell.SortGlyphDirection = SortOrder.None;

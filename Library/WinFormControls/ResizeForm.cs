@@ -62,6 +62,7 @@ public class ResizeForm : Form
   /// </summary>
   [Browsable(false)]
   [Bindable(false)]
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
   public IFontConfig FontConfig
   {
     get => m_FontConfig;
