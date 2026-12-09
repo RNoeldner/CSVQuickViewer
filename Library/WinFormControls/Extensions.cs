@@ -473,7 +473,7 @@ public static class Extensions
   /// <param name="ex">the Exception</param>
   /// <param name="additionalTitle">Title Bar information</param>
   /// <param name="timeout">Timeout in Seconds</param>
-  public static void ShowError(Exception ex, string? additionalTitle = "", double timeout = 60.0)
+  public static void ShowError(this Exception ex, string? additionalTitle = "", double timeout = 60.0)
   {
     Cursor.Current = Cursors.Default;
     MessageBox.Show(

@@ -11,7 +11,7 @@ IF "%APP_DIR:~-1%"=="\" SET "APP_DIR=%APP_DIR:~0,-1%"
 
 REM If TARGET was not passed, infer it from bin\<CFG>\
 IF "%TARGET%"=="" (
-    FOR %%T IN (net11.0-windows net10.0-windows net472) DO (
+    FOR %%T IN (net11.0-windows -windows net472) DO (
         IF EXIST "%APP_DIR%\bin\%CFG%\%%T\CsvQuickViewer.exe" (
             SET "TARGET=%%T"
             GOTO :FoundTarget
@@ -42,9 +42,9 @@ IF DEFINED INNO_SETUP_PATH (
 IF /I "%TARGET%"=="net472" (
     "%ISCC%" "%APP_DIR%\InnoSetup.net472.iss" || EXIT /B 1
     powershell -NoProfile -Command "Compress-Archive -Path '%APP_DIR%\bin\%CFG%\net472\*' -DestinationPath '%SETUP_DIR%\CSVQuickViewerPortable.Net472.zip' -Force" || EXIT /B 1
-) ELSE IF /I "%TARGET%"=="net10.0-windows" (
-    "%ISCC%" "%APP_DIR%\InnoSetup.Net10.iss" || EXIT /B 1
-    powershell -NoProfile -Command "Compress-Archive -Path '%APP_DIR%\bin\%CFG%\net10.0-windows\*' -DestinationPath '%SETUP_DIR%\CSVQuickViewerPortable.Net10.zip' -Force" || EXIT /B 1
+) ELSE IF /I "%TARGET%"=="-windows" (
+    "%ISCC%" "%APP_DIR%\InnoSetup.Net8.iss" || EXIT /B 1
+    powershell -NoProfile -Command "Compress-Archive -Path '%APP_DIR%\bin\%CFG%\-windows\*' -DestinationPath '%SETUP_DIR%\CSVQuickViewerPortable.Net10.zip' -Force" || EXIT /B 1
 ) ELSE IF /I "%TARGET%"=="net11.0-windows" (
     "%ISCC%" "%APP_DIR%\InnoSetup.Net11.iss" || EXIT /B 1
     powershell -NoProfile -Command "Compress-Archive -Path '%APP_DIR%\bin\%CFG%\net11.0-windows\*' -DestinationPath '%SETUP_DIR%\CSVQuickViewerPortable.Net11.zip' -Force" || EXIT /B 1
