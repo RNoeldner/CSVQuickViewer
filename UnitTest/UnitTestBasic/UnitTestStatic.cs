@@ -366,7 +366,6 @@ public static class UnitTestStatic
         {
           try
           {
-            // methodCopyTo.Invoke(obj1, new object[] { null });
             methodCopyTo.Invoke(obj1, new[] { obj2 });
             CheckPropertiesEqual(obj1!, obj2!, properties);
 
