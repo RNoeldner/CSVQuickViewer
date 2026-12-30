@@ -1229,9 +1229,7 @@
       // cboNewLine
       // 
       cboNewLine.Anchor = System.Windows.Forms.AnchorStyles.Left;
-      tableLayoutPanelWrite.SetColumnSpan(cboNewLine, 3);
-      cboNewLine.DataBindings.Add(new System.Windows.Forms.Binding("SelectedValue", bindingSourceWrite, "NewLine", true));
-      cboNewLine.DisplayMember = "Display";
+      tableLayoutPanelWrite.SetColumnSpan(cboNewLine, 3);      
       cboNewLine.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
       cboNewLine.FormattingEnabled = true;
       cboNewLine.Location = new System.Drawing.Point(118, 57);

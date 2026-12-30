@@ -74,24 +74,18 @@ public class EnumComboBox : ComboBox
     SetEnumDataSource(currentValue, HiddenValues);
 
     if (dataSource is not null && !string.IsNullOrWhiteSpace(dataMember))
-      BindTo(dataSource, dataMember, updateMode);
-  }
+    {
+      var existing = DataBindings[nameof(SelectedValue)];
+      if (existing is not null)
+        DataBindings.Remove(existing);
 
-  public void BindTo(
-      object dataSource,
-      string dataMember,
-      DataSourceUpdateMode updateMode = DataSourceUpdateMode.OnPropertyChanged)
-  {
-    var existing = DataBindings[nameof(SelectedValue)];
-    if (existing is not null)
-      DataBindings.Remove(existing);
-
-    DataBindings.Add(
-        nameof(SelectedValue),
-        dataSource,
-        dataMember,
-        formattingEnabled: true,
-        updateMode);
+      DataBindings.Add(
+          nameof(SelectedValue),
+          dataSource,
+          dataMember,
+          formattingEnabled: true,
+          updateMode);
+    }
   }
 
   public void SetEnumDataSource(object? currentValue = null, IReadOnlyCollection<object>? hidden = null)

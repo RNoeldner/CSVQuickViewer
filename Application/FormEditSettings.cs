@@ -67,8 +67,8 @@ public partial class FormEditSettings : ResizeForm
     }
 
     FontConfig = viewSettings;
-    InitializeComponent();        
-    cboNewLine.SetEnumDataSource(m_WriteSettings.NewLine, new[] { (object) RecordDelimiterTypeEnum.None });
+    InitializeComponent();    
+    cboNewLine.Initialize(m_WriteSettings.NewLine, new[] { (object) RecordDelimiterTypeEnum.None }, bindingSourceWrite, nameof(m_WriteSettings.NewLine));
     comboBoxLimitDuration.SetEnumDataSource(m_ViewSettings.LimitDuration);
 
     // Set Code Page Dropdown
