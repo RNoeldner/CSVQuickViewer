@@ -223,7 +223,7 @@ public static class Extensions
 #if NET5_0_OR_GREATER
         else if (OperatingSystem.IsLinux())
 #else
-      else if (System.Runtime.InteropServices.  RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Linux))
+      else if (System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Linux))
 #endif
       {
         Process.Start("xdg-open", pathOrUrl);
@@ -450,22 +450,27 @@ public static class Extensions
 
   public static void SetClipboard(this string text) => RunStaThread(() => Clipboard.SetText(text));
 
-  public static void SetEnumDataSource<T>(this ComboBox cbo, T currentValue, IReadOnlyCollection<T>? doNotShow = null)
+  [Obsolete("Use EnumComboBox and ReloadDataSource")]
+  public static void SetEnumDataSourcOld<T>(this ComboBox cbo, T currentValue, IReadOnlyCollection<T>? doNotShow = null)
       where T : Enum
   {
     cbo.SuspendLayout();
-
     cbo.DisplayMember = nameof(DisplayItem<>.Display);
     cbo.ValueMember = nameof(DisplayItem<>.Id);
-
-    cbo.DataSource = Enum.GetValues(typeof(T))
+    try
+    {
+      cbo.DataSource = Enum.GetValues(typeof(T))
       .Cast<T>()
       .Where(item => doNotShow?.Contains(item) != true)
       .Select(item => new DisplayItem<T>(item, item.Display()))
       .ToList();
-    cbo.SelectedValue = currentValue;
-    cbo.ResumeLayout();
-  }
+      cbo.SelectedValue = currentValue;
+    }
+    finally
+    {
+      cbo.ResumeLayout();
+    }
+  }  
 
   /// <summary>
   ///   Show error information to a user and logs the message

@@ -101,10 +101,10 @@
       bindingSourceWrite = new System.Windows.Forms.BindingSource(components);
       textBoxWriteNewLinePlaceholder = new System.Windows.Forms.TextBox();
       textBoxWriteDelimiterPlaceholder = new System.Windows.Forms.TextBox();
-      cboNewLine = new System.Windows.Forms.ComboBox();
+      cboNewLine = new EnumComboBox();
       checkBoxWarnLineFeed = new System.Windows.Forms.CheckBox();
       numericUpDownNumWarnings = new System.Windows.Forms.NumericUpDown();
-      comboBoxLimitDuration = new System.Windows.Forms.ComboBox();
+      comboBoxLimitDuration = new EnumComboBox();
       numericUpDownShowButtonAtLength = new System.Windows.Forms.NumericUpDown();
       checkBoxCopySkipped = new System.Windows.Forms.CheckBox();
       textBoxKeyFileWrite = new System.Windows.Forms.TextBox();
@@ -1813,7 +1813,7 @@
     private SelectFont selectFont;
     private System.Windows.Forms.TabPage tabPageWrite;
     private System.Windows.Forms.TableLayoutPanel tableLayoutPanelWrite;
-    private System.Windows.Forms.ComboBox cboNewLine;
+    private EnumComboBox cboNewLine;
     private System.Windows.Forms.Label labelWriteCodePage;
     private System.Windows.Forms.ComboBox cboWriteCodePageId;
     private System.Windows.Forms.Label labelWriteRecordSep;
@@ -1829,7 +1829,7 @@
     private System.Windows.Forms.Button buttonGuessTextQualifier;
     private System.Windows.Forms.CheckBox checkBoxGuessQualifier;
 
-    private System.Windows.Forms.ComboBox comboBoxLimitDuration;
+    private EnumComboBox comboBoxLimitDuration;
     private System.Windows.Forms.Label labelWarningLimit;
     private System.Windows.Forms.Label label6;
     private System.Windows.Forms.NumericUpDown numericUpDownShowButtonAtLength;

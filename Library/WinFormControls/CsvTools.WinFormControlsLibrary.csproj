@@ -79,6 +79,9 @@
     <ProjectReference Include="..\ClassLibraryCSV\CsvTools.ClassLibraryCSV.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Update="EnumComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Update="FromColumnsFilter.cs" />
     <Compile Update="FromColumnFilter.cs" />
     <Compile Update="FormColumnUIRead.cs" />

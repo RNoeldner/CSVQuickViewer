@@ -72,7 +72,7 @@ namespace CsvTools
       textBoxDateFormat = new System.Windows.Forms.TextBox();
       labelNoteConversion = new System.Windows.Forms.Label();
       comboBoxDateFormat = new System.Windows.Forms.ComboBox();
-      comboBoxDataType = new System.Windows.Forms.ComboBox();
+      comboBoxDataType = new EnumComboBox();
       labelColName = new System.Windows.Forms.Label();
       comboBoxColumnName = new System.Windows.Forms.ComboBox();
       checkBoxIgnore = new System.Windows.Forms.CheckBox();
@@ -1220,7 +1220,7 @@ namespace CsvTools
     private System.Windows.Forms.CheckBox checkBoxIgnore;
     private System.Windows.Forms.BindingSource columnBindingSource;
     private System.Windows.Forms.ComboBox comboBoxColumnName;
-    private System.Windows.Forms.ComboBox comboBoxDataType;
+    private EnumComboBox comboBoxDataType;
     private System.Windows.Forms.ErrorProvider errorProvider;
     private System.Windows.Forms.Label labelColName;
     private System.Windows.Forms.TextBox textBoxColumnName;

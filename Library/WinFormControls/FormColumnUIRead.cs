@@ -747,7 +747,7 @@ public partial class FormColumnUiRead : ResizeForm
   private void RefreshData()
   {
     SetDateFormat();
-    var doNotShow = new List<DataTypeEnum>();
+    var doNotShow = new List<object>();
     if (isWrite)
     {
       doNotShow.Add(DataTypeEnum.TextPart);

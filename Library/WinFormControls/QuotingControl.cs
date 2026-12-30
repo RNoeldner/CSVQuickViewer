@@ -38,7 +38,7 @@ public class QuotingControl : UserControl, INotifyPropertyChanged
   private PunctuationTextBox charBoxFieldQualifierChar;
   private CheckBox checkBoxContextSensitiveQualifier;
   private CheckBox checkBoxDuplicateQualifierToEscape;
-  private ComboBox comboBoxTrimmingOption;
+  private EnumComboBox comboBoxTrimmingOption;
   private IContainer components;
   private ErrorProvider? errorProvider;
   private FastColoredTextBox fastColoredTextBoxLeft;
@@ -377,7 +377,7 @@ public class QuotingControl : UserControl, INotifyPropertyChanged
     toolTip = new ToolTip(components);
     radioButtonQualifyOnlyIfNeeded = new RadioButton();
     radioButtonQualifyAlways = new RadioButton();
-    comboBoxTrimmingOption = new ComboBox();
+    comboBoxTrimmingOption = new EnumComboBox();
     checkBoxContextSensitiveQualifier = new CheckBox();
     checkBoxDuplicateQualifierToEscape = new CheckBox();
     charBoxFieldQualifierChar = new PunctuationTextBox();

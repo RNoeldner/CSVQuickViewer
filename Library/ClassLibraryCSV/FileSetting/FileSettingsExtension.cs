@@ -127,9 +127,7 @@ public static class FileSettingsExtensionMethods
 
         improvedStream.Position = 0;
 
-        using var streamReader =
-          new StreamReader(improvedStream, Encoding.GetEncoding(csvFile.CodePageId),
-            false, 4096, false);
+        using var streamReader = new StreamReader(improvedStream, Encoding.GetEncoding(csvFile.CodePageId), false, 4096, false);
         var numLines = 0;
         while (!streamReader.EndOfStream)
         {
